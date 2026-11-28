@@ -21,5 +21,4 @@
 /vendor
 Homestead.json
 Homestead.yaml
-Thumbs.db
-.github/*
+Thumbs.db 
