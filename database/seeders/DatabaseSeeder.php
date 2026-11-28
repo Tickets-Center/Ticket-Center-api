@@ -19,40 +19,6 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $admin = User::create([
-            'name'               => 'admin',
-            'email'              => 'admin@gmail.com',
-            'email_verified_at'  => now(),
-            'password'           => Hash::make('123456789'),
-        ]);
-
-        $striker = User::create([
-            'name'               => 'Striker',
-            'email'              => 'striker@gmail.com',
-            'email_verified_at'  => now(),
-            'password'           => Hash::make('123456789'),
-        ]);
-
-        $walid = User::create([
-            'name'               => 'Walid',
-            'email'              => 'walid@gmail.com',
-            'email_verified_at'  => now(),
-            'password'           => Hash::make('123456789'),
-        ]);
-
-        // --- ROLES ---
-        $roles = collect([
-            Role::create(['name' => 'admin',       'guard_name' => 'web']),
-            Role::create(['name' => 'leader',      'guard_name' => 'web']),
-            Role::create(['name' => 'dispatcher',  'guard_name' => 'web']),
-	    Role::create(['name' => 'technician',  'guard_name' => 'web']),
-	    Role::create(['name' => 'employee',  'guard_name' => 'web']),
-        ]);
-
-        $admin->assignRole($roles->firstWhere('name', 'admin'));
-
-        $techRole = $roles->firstWhere('name', 'technician');
-        $striker->assignRole($techRole);
-        $walid->assignRole($techRole);
+        
     }
 }
