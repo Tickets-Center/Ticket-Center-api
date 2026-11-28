@@ -33,7 +33,7 @@ jobs:
       - run: php artisan key:generate
       - run: php artisan test
 
-    build-image:
+  build-image:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
