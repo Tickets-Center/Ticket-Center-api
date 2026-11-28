@@ -22,6 +22,7 @@ class AdminUserSeeder extends Seeder
                 [
                     'name' => config('admin.name'),
                     'password' => Hash::make(config('admin.password')), 
+                    'email_verified_at'  => now(),
                 ]
             );
         } 
