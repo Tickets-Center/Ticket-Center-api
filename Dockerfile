@@ -13,6 +13,7 @@ RUN apk add --no-cache \
         zip unzip mysql-client
 
 # ── PHP extensions ────────────────────────────────────────────────────────────
+# pdo_sqlite is built into the official php image; pdo_mysql kept for fallback.
 RUN docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
  && docker-php-ext-install \
         pdo_mysql mbstring exif pcntl bcmath gd zip sockets intl opcache
@@ -46,6 +47,7 @@ RUN composer dump-autoload --optimize --no-dev --no-scripts
 
 # ── Permissions ───────────────────────────────────────────────────────────────
 RUN mkdir -p storage/logs \
+             storage/app \
              storage/framework/cache \
              storage/framework/sessions \
              storage/framework/views \
@@ -113,6 +115,7 @@ RUN mkdir -p /etc/supervisor/conf.d && printf '%s\n' \
 
 # ── Entrypoint script ─────────────────────────────────────────────────────────
 # RUN_MIGRATIONS=true on exactly ONE container (avoids migration races).
+# SQLite: creates the DB file + dir if missing, hands them to www-data.
 RUN printf '%s\n' \
     '#!/bin/bash' \
     'set -e' \
@@ -121,6 +124,14 @@ RUN printf '%s\n' \
     'if [ -z "$APP_KEY" ]; then' \
     '  echo "ERROR: APP_KEY is required (php artisan key:generate --show)" >&2' \
     '  exit 1' \
+    'fi' \
+    '' \
+    'DB_FILE=""' \
+    'if [ "${DB_CONNECTION:-mysql}" = "sqlite" ]; then' \
+    '  DB_FILE="${DB_DATABASE:-/var/www/database/database.sqlite}"' \
+    '  mkdir -p "$(dirname "$DB_FILE")"' \
+    '  touch "$DB_FILE"' \
+    '  chown -R www-data:www-data "$(dirname "$DB_FILE")"' \
     'fi' \
     '' \
     'if [ -n "$DB_HOST" ] && [ "${DB_CONNECTION:-mysql}" = "mysql" ]; then' \
@@ -143,6 +154,9 @@ RUN printf '%s\n' \
     '' \
     '# artisan ran as root — hand writable dirs back to php-fpm user' \
     'chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache' \
+    'if [ -n "$DB_FILE" ]; then' \
+    '  chown -R www-data:www-data "$(dirname "$DB_FILE")"' \
+    'fi' \
     '' \
     'exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf' \
     > /usr/local/bin/docker-entrypoint.sh \
