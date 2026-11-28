@@ -27,11 +27,11 @@ class AdminUserSeeder extends Seeder
             );
         } 
         $roles = collect([
-            Role::create(['name' => 'admin',       'guard_name' => 'web']),
-            Role::create(['name' => 'leader',      'guard_name' => 'web']),
-            Role::create(['name' => 'dispatcher',  'guard_name' => 'web']),
-	        Role::create(['name' => 'technician',  'guard_name' => 'web']),
-	        Role::create(['name' => 'employee',  'guard_name' => 'web']),
+            Role::firstOrCreate(['name' => 'admin',       'guard_name' => 'web']),
+            Role::firstOrCreate(['name' => 'leader',      'guard_name' => 'web']),
+            Role::firstOrCreate(['name' => 'dispatcher',  'guard_name' => 'web']),
+	        Role::firstOrCreate(['name' => 'technician',  'guard_name' => 'web']),
+	        Role::firstOrCreate(['name' => 'employee',  'guard_name' => 'web']),
         ]);
 
         $admin->assignRole($roles->firstWhere('name', 'admin')); 
