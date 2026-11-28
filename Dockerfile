@@ -146,7 +146,7 @@ RUN printf '%s\n' \
     '' \
     'if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then' \
     '  php artisan migrate --force' \
-    '  php artisan db:seed --class=AdminUserSeeder'\
+    '  php artisan db:seed --class=AdminUserSeeder --force'\
     'fi' \
     '' \
     'php artisan config:cache' \
