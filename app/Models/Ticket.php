@@ -6,18 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\PostStatus;
 use App\Enums\PostPriority;
-use Illuminate\Database\Eloquent\SoftDeletes;  
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ticket extends Model
 {
     /** @use HasFactory<\Database\Factories\TicketFactory> */
     use HasFactory , SoftDeletes;
-    // protected $connection = 'mysql';
+
     protected $table = 'tickets';
     public $timestamps = true;
     protected $dates = ['deleted_at' ,'completed_at'];
-    //  protected $appends = [];
-    // protected $with = [];
+
     protected $fillable = [
         'title',
         'reporter_id',
@@ -34,7 +33,7 @@ class Ticket extends Model
         'status',
         'priority',
         'completed_at',
-        'assigments', 
+        'assigments',
         'interventions' ,
         'reporter',
     ];
@@ -46,9 +45,14 @@ class Ticket extends Model
         'completed_at' => 'datetime',
     ];
 
-    public function reporter()
+    public function reports()
     {
-        return $this->belongsTo(User::class, 'reporter_id');
+        return $this->hasMany(User::class);
+    }
+
+    public function reporters()
+    {
+        return $this->reports()->reporter();
     }
 
     public function assigments()
